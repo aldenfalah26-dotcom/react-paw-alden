@@ -1,19 +1,53 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import SectionTitle from './components/SectionTitle'
 import SearchBar from './components/SearchBar'
 import ProjectCard from './components/ProjectCard'
+import TaskForm from './components/TaskForm'
+import TaskList from './components/TaskList'
 import Footer from './components/Footer'
 import { projectsData } from './data/projectsData'
+import { initialTasks } from './data/initialTasks'
+import type { Task } from './types'
 
+const STORAGE_KEY = 'react_paw_alden_tasks_v1'
 const PROJECT_CATEGORIES = ['Semua', 'Web Development', 'Artificial Intelligence', 'Kuliah PAW']
+const TASK_STATUS_FILTERS = ['Semua', 'Belum Selesai', 'Selesai']
+
+// Fungsi aman untuk memuat data awal tugas dari localStorage
+function loadInitialTasks(): Task[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (!saved) {
+      return initialTasks
+    }
+    const parsed = JSON.parse(saved)
+    return Array.isArray(parsed) ? parsed : initialTasks
+  } catch {
+    return initialTasks
+  }
+}
 
 // Komponen induk utama aplikasi portofolio dan dashboard tugas
 function App() {
-  // State untuk menyimpan kata kunci pencarian dan kategori filter proyek
+  // State untuk section Portofolio Proyek
   const [projectSearch, setProjectSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('Semua')
+
+  // State utama daftar tugas (Lifting State Up agar bisa dibaca & diubah beberapa komponen anak)
+  const [tasks, setTasks] = useState<Task[]>(loadInitialTasks)
+  const [taskSearch, setTaskSearch] = useState('')
+  const [taskStatusFilter, setTaskStatusFilter] = useState('Semua')
+
+  // Menyimpan perubahan daftar tugas secara otomatis ke localStorage browser
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+    } catch {
+      // Abaikan jika penyimpanan browser penuh atau dibatasi
+    }
+  }, [tasks])
 
   // Menyaring daftar proyek berdasarkan kategori dan kata kunci pencarian
   const filteredProjects = projectsData.filter((project) => {
@@ -27,6 +61,53 @@ function App() {
 
     return matchesCategory && matchesSearch
   })
+
+  // Handler menambah tugas baru
+  const handleAddTask = (title: string, course: string, deadline: string) => {
+    const newTask: Task = {
+      id: `task-${Date.now()}`,
+      title,
+      course,
+      deadline,
+      status: 'Belum Selesai',
+    }
+    setTasks((prevTasks) => [newTask, ...prevTasks])
+  }
+
+  // Handler mengubah status tugas antara Belum Selesai dan Selesai
+  const handleToggleTaskStatus = (id: string) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === id
+          ? {
+              ...task,
+              status: task.status === 'Belum Selesai' ? 'Selesai' : 'Belum Selesai',
+            }
+          : task
+      )
+    )
+  }
+
+  // Handler menghapus tugas berdasarkan id
+  const handleDeleteTask = (id: string) => {
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== id))
+  }
+
+  // Menyaring daftar tugas berdasarkan filter status dan kata kunci pencarian
+  const filteredTasks = tasks.filter((task) => {
+    const matchesStatus = taskStatusFilter === 'Semua' || task.status === taskStatusFilter
+    const keyword = taskSearch.trim().toLowerCase()
+    const matchesSearch =
+      task.title.toLowerCase().includes(keyword) ||
+      task.course.toLowerCase().includes(keyword)
+
+    return matchesStatus && matchesSearch
+  })
+
+  // Ringkasan jumlah tugas
+  const totalTasks = tasks.length
+  const completedTasks = tasks.filter((task) => task.status === 'Selesai').length
+  const pendingTasks = totalTasks - completedTasks
 
   return (
     <>
@@ -58,7 +139,7 @@ function App() {
           </div>
         </section>
 
-        {/* Section Portofolio Proyek dengan Pencarian, Filter, dan Buka/Tutup Detail */}
+        {/* Section Portofolio Proyek */}
         <section id="proyek" className="card section-card" aria-labelledby="judul-proyek">
           <SectionTitle
             id="judul-proyek"
@@ -78,7 +159,6 @@ function App() {
             filterAriaLabel="Filter kategori proyek"
           />
 
-          {/* Conditional Rendering: tampilkan pesan kosong jika tidak ada hasil, atau daftar kartu */}
           {filteredProjects.length === 0 ? (
             <div className="empty-state">
               <p>Tidak ada proyek yang cocok dengan pencarian atau kategori yang dipilih.</p>
@@ -90,6 +170,41 @@ function App() {
               ))}
             </div>
           )}
+        </section>
+
+        {/* Section Dashboard Tugas Kuliah Interaktif */}
+        <section id="tugas-kuliah" className="card section-card" aria-labelledby="judul-tugas">
+          <SectionTitle
+            id="judul-tugas"
+            title="Dashboard Tugas Kuliah"
+            subtitle="Kelola daftar tugas kuliah secara interaktif. Data tersimpan otomatis di browser Anda."
+          />
+
+          <div className="task-stats" aria-label="Ringkasan statistik tugas">
+            <span className="stat-badge">Total Tugas: {totalTasks}</span>
+            <span className="stat-badge">Belum Selesai: {pendingTasks}</span>
+            <span className="stat-badge">Selesai: {completedTasks}</span>
+          </div>
+
+          <TaskForm onAddTask={handleAddTask} />
+
+          <SearchBar
+            searchId="cari-tugas"
+            searchLabel="Cari Tugas atau Mata Kuliah"
+            searchPlaceholder="Ketik judul tugas atau nama mata kuliah..."
+            searchQuery={taskSearch}
+            onSearchChange={setTaskSearch}
+            categories={TASK_STATUS_FILTERS}
+            selectedCategory={taskStatusFilter}
+            onCategoryChange={setTaskStatusFilter}
+            filterAriaLabel="Filter status tugas"
+          />
+
+          <TaskList
+            tasks={filteredTasks}
+            onToggleStatus={handleToggleTaskStatus}
+            onDeleteTask={handleDeleteTask}
+          />
         </section>
       </main>
 
