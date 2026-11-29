@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# Portofolio Mahasiswa & Dashboard Tugas Kuliah (React + TypeScript)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi web interaktif berbasis **Component-Based UI Development** menggunakan **React**, **TypeScript**, dan **Vite** untuk memenuhi Tugas Pertemuan 7 mata kuliah **Pengembangan Aplikasi Web (Kelas A)**.
 
-Currently, two official plugins are available:
+## Identitas Mahasiswa
+- **Nama:** Alden Shalih Falah
+- **NIM:** 1247050050
+- **Program Studi:** S1 Teknik Informatika
+- **Institusi:** UIN Sunan Gunung Djati Bandung
+- **Aplikasi Online:** [https://aldendev.site/pertemuan-7/](https://aldendev.site/pertemuan-7/)
+- **Website Utama:** [https://aldendev.site/](https://aldendev.site/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fitur Utama
+1. **Profil Mahasiswa:** Menampilkan identitas nama, NIM, program studi, minat, dan foto profil.
+2. **Portofolio Proyek Interaktif:** Pencarian proyek/teknologi secara *real-time*, filter kategori proyek, serta tombol tampil/sembunyikan detail proyek.
+3. **Dashboard Tugas Kuliah Interaktif:** Menambah tugas baru, mengubah status tugas (`Belum Selesai` / `Selesai`), menghapus tugas, mencari tugas, memfilter berdasarkan status, serta penyimpanan otomatis di `localStorage` browser.
+4. **Navigasi Responsif & Penjelasan Teknis:** Navigasi satu halaman (*single-page scroll*) dengan menu adaptif pada layar mobile serta dokumentasi arsitektur komponen React.
 
-## React Compiler
+## Teknologi yang Digunakan
+- **React 19** (Function Components & Hooks: `useState`, `useEffect`)
+- **TypeScript** (`interface`, `type` union, type-safe props)
+- **Vite** (Build tool & dev server dengan konfigurasi `base: './'`)
+- **CSS3** (Custom properties, Flexbox, Grid, dan Media Queries)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Struktur Komponen (`src/components/`)
+- `Navbar.tsx` — Navigasi atas dengan menu mobile responsif
+- `Hero.tsx` — Sapaan utama, NIM, jurusan, dan foto profil
+- `SectionTitle.tsx` — Judul section *reusable*
+- `Button.tsx` — Tombol *reusable* dengan variasi gaya dan ukuran
+- `SearchBar.tsx` — Kotak pencarian dan filter *reusable*
+- `ProjectCard.tsx` — Kartu proyek *reusable* dengan toggle detail
+- `TaskForm.tsx` — Formulir input tugas baru
+- `TaskItem.tsx` — Baris item tugas *reusable* dengan aksi status dan hapus
+- `TaskList.tsx` — Daftar tugas dengan `map()` dan `key` unik serta *empty state*
+- `TechnicalNotes.tsx` — Dokumentasi komponen dan konsep React
+- `Footer.tsx` — Identitas mahasiswa di bagian bawah halaman
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## Cara Menjalankan di Lokal
+```powershell
+npm install
+npm run dev
