@@ -1,0 +1,13 @@
+/* Reset dasar sebelum menerapkan tema visual aldendev.site di Fase 2 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f8ff;
+  color: #172033;
+  line-height: 1.6;
+}
