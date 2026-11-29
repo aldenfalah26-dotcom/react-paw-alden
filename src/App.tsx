@@ -6,6 +6,7 @@ import SearchBar from './components/SearchBar'
 import ProjectCard from './components/ProjectCard'
 import TaskForm from './components/TaskForm'
 import TaskList from './components/TaskList'
+import TechnicalNotes from './components/TechnicalNotes'
 import Footer from './components/Footer'
 import { projectsData } from './data/projectsData'
 import { initialTasks } from './data/initialTasks'
@@ -206,6 +207,9 @@ function App() {
             onDeleteTask={handleDeleteTask}
           />
         </section>
+
+        {/* Section Dokumentasi Teknis React */}
+        <TechnicalNotes />
       </main>
 
       <Footer />
